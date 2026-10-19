@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>SplitFair</Name>
+  <Repository>ghcr.io/sushifluxdevelop/splitfair:v2026.10.1-rc1</Repository>
+  <Registry>https://github.com/SushifluxDevelop/SplitFair/pkgs/container/splitfair</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/SushifluxDevelop/SplitFair_Unraid/issues</Support>
+  <Project>https://github.com/SushifluxDevelop/SplitFair_Unraid</Project>
+  <ReadMe>https://github.com/SushifluxDevelop/SplitFair_Unraid#readme</ReadMe>
+  <Overview>SplitFair &#x2013; Smarter &amp; fairer Fixkosten-Rechner f&#xFC;r Paare, WGs &amp; Familien. Berechnet die optimale Kostenaufteilung (prozentual nach Nettoeinkommen oder 50:50) mit Visualisierung, KPI-Karten, Multi-Icon-Set Support und Ausgleichszahlung. 100% Client-Side mit lokaler Persistenz (keine Datenbank erforderlich).</Overview>
+  <Category>Productivity: Finance: Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8088]</WebUI>
+  <TemplateURL>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/splitfair.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/favicon.svg</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <PostArgs/>
+  <CPUset/>
+  <DonateText/>
+  <DonateLink/>
+  <Requires/>
+  <Config Name="Web UI Port" Target="80" Default="8088" Mode="tcp" Description="Port &#xFC;ber den SplitFair im Browser erreichbar ist (Standard Host-Port: 8088)." Type="Port" Display="always" Required="true" Mask="false">8088</Config>
+  <TailscaleStateDir/>
+</Container>
