@@ -15,6 +15,7 @@
 - **KPI Dashboard**: Dynamic overview cards with visual indicators showing individual shares, total costs, income ratios, and direct settlement transfer instructions.
 - **Docker & Unraid Support**: Ready-to-deploy Unraid XML template and multi-arch Docker container (`ghcr.io/sushifluxdevelop/splitfair`).
 - **100% Client-Side Privacy**: All cost categories, incomes, and custom parameters are persisted locally in the browser with zero cloud dependencies.
+- **Own Logo**: SplitFair now has its own logo – a circle split fairly into two equal halves – shown in the app header, as browser tab icon and as Unraid app icon.
 
 #### 🔄 Change
 - **Unified Visual Design**: Ultra-crisp typography, WCAG AA compliant contrast ratios, refined divider lines, and stable scrollbar gutters.
@@ -37,6 +38,7 @@
 - **KPI-Dashboard**: Dynamische Kennzahlen-Karten mit visuellen Fortschrittsbalken für Eigenanteile, Gesamtausgaben, Einkommensverhältnisse und Überweisungsanweisungen.
 - **Docker- & Unraid-Integration**: Fertiges Unraid-XML-Template und Multi-Architektur-Docker-Container (`ghcr.io/sushifluxdevelop/splitfair`).
 - **100% Privatsphäre & Client-Side**: Sämtliche Daten werden ausschließlich lokal im Browser gespeichert – keine externe Datenbank oder Cloud-Abhängigkeit erforderlich.
+- **Eigenes Logo**: SplitFair hat jetzt ein eigenes Logo – ein Kreis, der fair in zwei gleich große Hälften geteilt ist – im App-Header, als Browser-Tab-Icon und als Unraid-App-Icon.
 
 #### 🔄 Geändert
 - **Visuelles Feintuning**: Gestochen scharfe Typografie, geprüfte WCAG AA Kontraste, elegante KPI-Trennungslinien und flackerfreie Scrollbar-Gutter.

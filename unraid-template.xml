@@ -13,7 +13,7 @@
   <Category>Productivity: Finance: Tools:</Category>
   <WebUI>http://[IP]:[PORT:8088]</WebUI>
   <TemplateURL>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/splitfair.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/favicon.svg</Icon>
+  <Icon>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/icon.png</Icon>
   <ExtraParams>--restart=unless-stopped</ExtraParams>
   <PostArgs/>
   <CPUset/>

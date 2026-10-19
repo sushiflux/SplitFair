@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import { BRANDING } from '../branding';
+import logoUrl from '../../branding/logo.svg';
 import type { AppTab } from './NavigationTabs';
 
 interface HeaderProps {
@@ -25,9 +26,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="header-container">
         {/* Links: Kompaktes Logo & Titel */}
         <div className="brand-group">
-          <div className="brand-logo-small" aria-hidden="true">
-            <Icon icon="solar:scale-bold-duotone" width="22" height="22" />
-          </div>
+          <img className="brand-logo-small" src={logoUrl} alt="" width="30" height="30" />
           <div className="brand-text-compact">
             <span className="brand-title">{BRANDING.appName}</span>
             <span className="badge badge-dev">{BRANDING.version}</span>
