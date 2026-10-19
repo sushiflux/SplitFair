@@ -6,6 +6,16 @@
 
 ## English
 
+### v2026.10.2 – 2026-10-20 01:48:00
+
+#### 🔧 Fix
+- **"Equal pocket" position details**: `calculateSplit` computed the person totals of the `equal_pocket` model in a separate step after the per-position shares, so the position list and the category cards still showed the net-income split while only the totals changed. The per-person weights are now derived up front in `calculatePocketWeights` (100% payer positions and positions set to "equal" are honoured first) and used for the position shares; the person totals are the sum of the positions again, so both can no longer differ. Totals stay the same as before unless a person's income is too low to reach an equal remaining budget (that person pays 0, the others share the rest) or a position uses a participant selection (an equal remaining budget is then only approximate).
+
+#### ✨ New
+- **Unit tests**: Vitest 5 (`npm test`) with `src/utils/calculations.test.ts` (54 tests): per model and scenario every position is split completely, the position details equal the person totals and the totals add up to the costs, plus model-specific checks and a regression test for the bug above (fails against the old code). `npm audit`: 0 vulnerabilities.
+
+---
+
 ### v2026.10.1 – 2026-10-20 00:14:00
 
 #### ✨ New
@@ -28,6 +38,16 @@
 ---
 
 ## Deutsch
+
+### v2026.10.2 – 2026-10-20 01:48:00
+
+#### 🔧 Behoben
+- **Posten-Details bei „Gleiches Restbudget"**: `calculateSplit` hat die Personen-Summen des Modells `equal_pocket` in einem eigenen Schritt nach den Posten-Anteilen berechnet, sodass Posten-Liste und Kategorie-Karten weiter die Aufteilung nach Nettoeinkommen zeigten, während sich nur die Summen änderten. Die Gewichte pro Person werden jetzt vorab in `calculatePocketWeights` ermittelt (100-%-Alleinzahler-Posten und Posten mit „gleiche Teile" werden zuerst berücksichtigt) und für die Posten-Anteile genutzt; die Personen-Summen sind wieder die Summe der Posten, beides kann nicht mehr abweichen. Die Summen bleiben wie bisher, außer wenn das Einkommen einer Person zu niedrig für ein gleiches Restbudget ist (sie zahlt 0, die anderen teilen den Rest) oder ein Posten eine Teilnehmerauswahl nutzt (gleiches Restbudget dann nur näherungsweise).
+
+#### ✨ Neu
+- **Unit-Tests**: Vitest 5 (`npm test`) mit `src/utils/calculations.test.ts` (54 Tests): pro Modell und Szenario ist jeder Posten vollständig verteilt, die Posten-Details entsprechen den Personen-Summen und die Summen ergeben die Kosten, dazu modellspezifische Prüfungen und ein Regressionstest für den obigen Fehler (scheitert gegen den alten Code). `npm audit`: 0 Schwachstellen.
+
+---
 
 ### v2026.10.1 – 2026-10-20 00:14:00
 

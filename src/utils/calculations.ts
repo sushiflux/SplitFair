@@ -60,6 +60,13 @@ export function calculateSplit(
     paidMap[p.id] = 0;
   });
 
+  // "Equal pocket" needs its per-person weights before the positions are split, so that the per-position
+  // shares and the person totals come from the same calculation and can never disagree.
+  const pocketWeights =
+    model === 'equal_pocket' && totalIncome > 0 && totalExpenses > 0
+      ? calculatePocketWeights(persons, expenses, totalIncome, totalExpenses)
+      : null;
+
   // 1. Berechnung pro Position (Detail-Aufschlüsselung)
   const positionBreakdowns: ExpensePositionBreakdown[] = [];
 
@@ -103,8 +110,10 @@ export function calculateSplit(
         if (filtered.length > 0) activePersons = filtered;
       }
 
-      const subIncome = activePersons.reduce((sum, p) => sum + Math.max(0, p.netIncome || 0), 0);
       const isAlwaysEqual = expense.splitType === 'equal' || model === 'equal';
+      // Weight of a person for this position: the net income, or the "equal pocket" weight in that model
+      const weightOf = (p: Person) => (pocketWeights ? pocketWeights[p.id] : Math.max(0, p.netIncome || 0));
+      const subWeight = activePersons.reduce((sum, p) => sum + weightOf(p), 0);
 
       persons.forEach((p) => {
         const isActive = activePersons.some((ap) => ap.id === p.id);
@@ -122,11 +131,11 @@ export function calculateSplit(
         let shareAmount = 0;
         let sharePct = 0;
 
-        if (isAlwaysEqual || subIncome === 0) {
+        if (isAlwaysEqual || subWeight === 0) {
           shareAmount = amount / activePersons.length;
           sharePct = (1 / activePersons.length) * 100;
         } else {
-          const ratio = Math.max(0, p.netIncome || 0) / subIncome;
+          const ratio = weightOf(p) / subWeight;
           shareAmount = amount * ratio;
           sharePct = ratio * 100;
         }
@@ -153,25 +162,7 @@ export function calculateSplit(
     });
   });
 
-  // 2. Falls Modell "Gleiches Restbudget"
-  if (model === 'equal_pocket' && totalIncome > 0 && totalExpenses > 0) {
-    const remainingTotal = Math.max(0, totalIncome - totalExpenses);
-    const targetPocketPerPerson = remainingTotal / persons.length;
-
-    persons.forEach((p) => {
-      const income = Math.max(0, p.netIncome || 0);
-      const pocketShare = Math.max(0, income - targetPocketPerPerson);
-      baseCostMap[p.id] = pocketShare;
-    });
-
-    const sumCalculated = Object.values(baseCostMap).reduce((a, b) => a + b, 0);
-    if (sumCalculated > 0) {
-      const factor = totalExpenses / sumCalculated;
-      persons.forEach((p) => {
-        baseCostMap[p.id] *= factor;
-      });
-    }
-  }
+  // 2. (Modell "Gleiches Restbudget" ist bereits in den Positionen oben berücksichtigt, siehe calculatePocketWeights)
 
   // 3. Freiwilliger Kulanz-Aufschlag (+5%, +10%)
   const bonusAmounts: Record<string, number> = {};
@@ -296,6 +287,49 @@ export function calculateSplit(
     categorySummaries,
     model,
   };
+}
+
+/**
+ * Weights for splitting the shared positions in the "equal pocket" model, where everybody should end up
+ * with the same money left over after all costs.
+ * 1. Target total per person: income minus the common remaining budget, scaled so the targets add up to the costs.
+ * 2. Parts that do not depend on the model are honoured first: 100% payer positions and positions set to "equal".
+ * 3. What a person still has to carry to reach the target is that person's weight for all remaining positions.
+ * Without such special positions the person totals match the targets exactly.
+ */
+function calculatePocketWeights(
+  persons: Person[],
+  expenses: Expense[],
+  totalIncome: number,
+  totalExpenses: number
+): Record<string, number> {
+  const commonPocket = Math.max(0, totalIncome - totalExpenses) / persons.length;
+  const targets = persons.map((p) => Math.max(0, Math.max(0, p.netIncome || 0) - commonPocket));
+  const targetSum = targets.reduce((a, b) => a + b, 0);
+  const scale = targetSum > 0 ? totalExpenses / targetSum : 0;
+
+  const fixedParts: Record<string, number> = {};
+  persons.forEach((p) => {
+    fixedParts[p.id] = 0;
+  });
+
+  expenses.forEach((expense) => {
+    const amount = Math.max(0, expense.amount || 0);
+    if (expense.splitType === 'exclusive' && expense.exclusivePayerId) {
+      const payerId = fixedParts[expense.exclusivePayerId] !== undefined ? expense.exclusivePayerId : persons[0].id;
+      fixedParts[payerId] += amount;
+    } else if (expense.splitType === 'equal') {
+      persons.forEach((p) => {
+        fixedParts[p.id] += amount / persons.length;
+      });
+    }
+  });
+
+  const weights: Record<string, number> = {};
+  persons.forEach((p, index) => {
+    weights[p.id] = Math.max(0, targets[index] * scale - fixedParts[p.id]);
+  });
+  return weights;
 }
 
 function calculatePrivateTransfers(results: PersonResult[]): TransferInstruction[] {
