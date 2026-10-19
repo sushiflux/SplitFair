@@ -1,7 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import { BRANDING } from '../branding';
-import logoUrl from '../../branding/logo.svg';
+import logoUrl from '../../branding/logo-64.png';
 import type { AppTab } from './NavigationTabs';
 
 interface HeaderProps {

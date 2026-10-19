@@ -1,6 +1,8 @@
+import appVersion from 'virtual:app-version';
+
 /**
  * Single Source of Truth für Branding, Versionierung & Metadaten.
- * Workspace-Regeln: SushiFlux, v2026.10.1-dev, Footer (c) 2026 SushiFlux
+ * The version is never typed in by hand: it comes from vite.config.ts (version.txt + "-dev" locally, the git tag in CI builds).
  */
 
 export interface AppBranding {
@@ -22,7 +24,7 @@ export const BRANDING: AppBranding = {
   companyName: "SushiFlux",
   copyrightYear: 2026,
   copyrightText: "© 2026 SushiFlux",
-  version: "v2026.10.1-rc1",
+  version: appVersion,
   author: "SushiFlux Develop",
   supportEmail: "githubsushifluxdevelop@ghostpass.de",
 };

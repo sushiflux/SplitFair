@@ -8,22 +8,19 @@
 
 ### v2026.10.1-rc1 – 2026-10-19
 
+SplitFair is a web app that splits shared living costs fairly between couples, flatmates and families. You enter the people with their net incomes and your fixed costs, choose how the costs should be shared, and see at once who pays what and who has to transfer how much to whom. Everything stays in your browser – there is no account and no cloud.
+
 #### ✨ New
-- **Initial Release Candidate**: Complete modern web app for fair and transparent living expense splitting between couples, flatmates, and families.
-- **Fair Split Calculator**: Proportional splitting based on net monthly incomes or balanced 50:50 distribution with instant settlement calculation.
-- **Multi-Icon-Set Support**: Seamless integration of 4 high-grade icon packs (Solar, Phosphor, Lucide, Tabler) with real-time icon search and preview.
-- **KPI Dashboard**: Dynamic overview cards with visual indicators showing individual shares, total costs, income ratios, and direct settlement transfer instructions.
-- **Docker & Unraid Support**: Ready-to-deploy Unraid XML template and multi-arch Docker container (`ghcr.io/sushifluxdevelop/splitfair`).
-- **100% Client-Side Privacy**: All cost categories, incomes, and custom parameters are persisted locally in the browser with zero cloud dependencies.
-- **Own Logo**: SplitFair now has its own logo – a circle split fairly into two equal halves – shown in the app header, as browser tab icon and as Unraid app icon.
-
-#### 🔄 Change
-- **Unified Visual Design**: Ultra-crisp typography, WCAG AA compliant contrast ratios, refined divider lines, and stable scrollbar gutters.
-- **Harmonized Layout**: Optimized container widths and responsive alignments for screens ranging from smartphones to ultra-wide desktop monitors.
-
-#### 🔧 Fix
-- **Icon Alignment**: Fixed WLAN router and utilities icon rendering across all icon libraries.
-- **Dynamic Calculation Sync**: Fixed real-time updates when removing or toggling expense categories.
+- **Three ways to split**: fair by net income, an even 50:50 split, or an equal remaining budget for everyone – with a side-by-side comparison of all three.
+- **Who pays what**: clear overview cards with each person's share, the total costs, the fixed-cost ratio and ready-made transfer instructions to settle up.
+- **People and incomes**: any number of people (at least two) with their own colour and net income, plus the option to enter a custom percentage.
+- **Cost categories**: housing, energy, internet, groceries, mobility, subscriptions, insurance and more – each with a freely selectable icon from four icon sets (Solar, Phosphor, Lucide, Tabler) including live search.
+- **Households and profiles**: manage several households or scenarios and switch between them.
+- **Share, print and back up**: share your split, print it or pin it to the fridge as a printout, and keep a backup.
+- **Light and dark design**: switch between a light and a dark look at any time; the layout adapts to smaller screens.
+- **Own logo**: SplitFair now has its own logo, shown in the app header, as browser tab icon and as Unraid app icon.
+- **100% private**: all data is stored locally in your browser only.
+- **Docker and Unraid**: ready-to-use Docker image for amd64 and arm64 and an Unraid template.
 
 ---
 
@@ -31,19 +28,16 @@
 
 ### v2026.10.1-rc1 – 2026-10-19
 
+SplitFair ist eine Web-App, die gemeinsame Lebenshaltungskosten fair zwischen Paaren, WGs und Familien aufteilt. Du trägst die Personen mit ihren Nettoeinkommen und deine Fixkosten ein, wählst, wie die Kosten verteilt werden sollen, und siehst sofort, wer wie viel bezahlt und wer wem wie viel überweisen muss. Alles bleibt in deinem Browser – es gibt kein Konto und keine Cloud.
+
 #### ✨ Neu
-- **Erster Release Candidate**: Vollwertige moderne Web-App zur fairen und transparenten Aufteilung von Lebenshaltungs- und Fixkosten für Paare, WGs und Familien.
-- **Fair-Split-Rechner**: Prozentuale Aufteilung basierend auf den Nettoeinkommen oder klassische 50:50-Verteilung mit automatischer Ausgleichszahlung.
-- **Multi-Icon-Set-Unterstützung**: 4 kuratierte Icon-Bibliotheken (Solar, Phosphor, Lucide, Tabler) mit Live-Suche und Vorschau direkt im Kategorie-Editor.
-- **KPI-Dashboard**: Dynamische Kennzahlen-Karten mit visuellen Fortschrittsbalken für Eigenanteile, Gesamtausgaben, Einkommensverhältnisse und Überweisungsanweisungen.
-- **Docker- & Unraid-Integration**: Fertiges Unraid-XML-Template und Multi-Architektur-Docker-Container (`ghcr.io/sushifluxdevelop/splitfair`).
-- **100% Privatsphäre & Client-Side**: Sämtliche Daten werden ausschließlich lokal im Browser gespeichert – keine externe Datenbank oder Cloud-Abhängigkeit erforderlich.
-- **Eigenes Logo**: SplitFair hat jetzt ein eigenes Logo – ein Kreis, der fair in zwei gleich große Hälften geteilt ist – im App-Header, als Browser-Tab-Icon und als Unraid-App-Icon.
-
-#### 🔄 Geändert
-- **Visuelles Feintuning**: Gestochen scharfe Typografie, geprüfte WCAG AA Kontraste, elegante KPI-Trennungslinien und flackerfreie Scrollbar-Gutter.
-- **Harmonisiertes Layout**: Optimierte Breiten und dynamische Zentrierung für Smartphones bis hin zu Widescreen-Monitoren.
-
-#### 🔧 Behoben
-- **Icon-Darstellung**: Korrekte Zuordnung und Darstellung des WLAN-Router- und Versorger-Icons über alle Icon-Sets hinweg.
-- **Echtzeit-Berechnung**: Fehlerfreie Aktualisierung aller Summen und Prozentwerte beim Hinzufügen, Entfernen oder Umschalten von Kategorien.
+- **Drei Arten der Aufteilung**: fair nach Netto, gleichmäßig 50:50 oder gleiches Restbudget für alle – mit einem Vergleich aller drei nebeneinander.
+- **Wer bezahlt was**: übersichtliche Kennzahlen-Karten mit dem Anteil jeder Person, den Gesamtkosten, der Fixkostenquote und fertigen Überweisungsanweisungen zum Ausgleich.
+- **Personen und Einkommen**: beliebig viele Personen (mindestens zwei) mit eigener Farbe und Nettoeinkommen, dazu die Möglichkeit, einen eigenen Prozentwert einzugeben.
+- **Kostenkategorien**: Wohnen, Energie, Internet, Lebensmittel, Mobilität, Abos, Versicherungen und mehr – jeweils mit frei wählbarem Icon aus vier Icon-Sets (Solar, Phosphor, Lucide, Tabler) samt Live-Suche.
+- **Haushalte und Profile**: mehrere Haushalte oder Szenarien verwalten und zwischen ihnen wechseln.
+- **Teilen, Drucken und Sichern**: die Aufteilung teilen, ausdrucken oder als Kühlschrank-Zettel aufhängen und ein Backup anlegen.
+- **Helles und dunkles Design**: jederzeit zwischen hellem und dunklem Look umschalten; das Layout passt sich kleineren Bildschirmen an.
+- **Eigenes Logo**: SplitFair hat jetzt ein eigenes Logo – im App-Header, als Browser-Tab-Icon und als Unraid-App-Icon.
+- **100 % privat**: alle Daten werden ausschließlich lokal in deinem Browser gespeichert.
+- **Docker und Unraid**: fertiges Docker-Image für amd64 und arm64 sowie ein Unraid-Template.

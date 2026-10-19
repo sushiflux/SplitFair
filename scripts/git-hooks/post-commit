@@ -1,0 +1,11 @@
+#!/bin/sh
+# Writes version.txt after every commit; start-dev.ps1 and the Vite dev server read it.
+# Format: <year>.<month>.<counted commits this year>, e.g. 2026.10.1 (no leading zeros, no "v").
+# A commit whose message contains [no-bump] is not counted (app unchanged: assets, docs, tooling).
+# SKIPPED covers the one such commit made before the marker existed (bdd857a, logo/icon only).
+SKIPPED=1
+
+year=$(date +%Y)
+month=$(date +%-m)
+count=$(git rev-list --count HEAD --since="${year}-01-01T00:00:00" --grep='\[no-bump\]' --invert-grep)
+echo "${year}.${month}.$((count - SKIPPED))" > "$(git rev-parse --show-toplevel)/version.txt"

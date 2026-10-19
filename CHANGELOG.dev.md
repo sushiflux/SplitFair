@@ -6,10 +6,11 @@
 
 ## English
 
-### v2026.10.1-dev – 2026-10-19 23:53:00
+### v2026.10.1 – 2026-10-20 00:14:00
 
 #### ✨ New
-- **App Logo**: Vector source `branding/logo.svg` (circle cut into two equal-area halves by a point-symmetric S-curve, gradient stops keep ≥3:1 contrast on both theme canvases) plus `branding/logo-512.png` (transparent, rendered with headless Edge) for the Unraid icon. The header (`Header.tsx`) imports the SVG straight from `branding/`, `index.html` uses it as favicon.
+- **App Logo**: Generated logo (S-split circle, violet/blue, hard-edged alpha) cropped to its content: `branding/logo.png` (320 px, no upscaling), `branding/logo-64.png` (header + favicon) and the untouched `branding/logo-original.png` as source. `Header.tsx` imports `logo-64.png` straight from `branding/`, `index.html` uses it as favicon. An earlier hand-made SVG variant was dropped again.
+- **Versioning**: `scripts/git-hooks/post-commit` writes `version.txt` (`<year>.<month>.<counted commits>`, git-ignored); a commit message containing `[no-bump]` is not counted, `SKIPPED=1` covers the one earlier commit without the marker (`bdd857a`). `vite.config.ts` provides the version as virtual module `virtual:app-version` (typed in `src/app-version.d.ts`): dev server and local builds show `v<version.txt>-dev` and follow changes of the file without a restart, CI/Docker builds show the git tag via `ARG APP_VERSION` in the `Dockerfile` and `build-args` in `release.yml`. `branding.ts` no longer contains a hand-typed version, `start-dev.ps1` activates the hooks (`core.hooksPath`), creates `version.txt` if missing and prints the real version; `.gitattributes` forces LF for the hooks.
 - **Docker Production Image**: Multi-stage `Dockerfile` with `node:22-alpine` builder and `nginx:alpine` runtime.
 - **Nginx SPA Configuration**: Created `nginx.conf` with client-side routing fallback (`try_files`), Gzip compression, and caching headers for static assets.
 - **CI/CD Pipeline**: GitHub Actions release workflow (`.github/workflows/release.yml`) for multi-platform build (`linux/amd64`, `linux/arm64`) and GHCR push on `v*` tag triggers.
@@ -18,18 +19,21 @@
 
 #### 🔄 Refactoring & Optimization
 - **Layout & Layout Shift Prevention**: Added `scrollbar-gutter: stable both-edges` and normalized KPI card heights.
-- **Branding Architecture**: Centralized single source of truth in `src/branding.ts` with version `v2026.10.1-rc1` and `SushiFlux Develop` author details.
+- **Branding Architecture**: Centralized single source of truth in `src/branding.ts` with `SushiFlux Develop` author details (the version now comes from `virtual:app-version`, see Versioning).
 - **Linter & Type Cleanliness**: Fixed TypeScript type mappings, zero lint warnings with Oxlint.
-- **Unraid Icon**: `unraid-template.xml` now points `<Icon>` to `icon.png` (Unraid cannot render the former Vite-template `favicon.svg` and showed a blank icon); removed the unused Vite-template `public/favicon.svg`. The PNG still has to be placed in the public `SplitFair_Unraid` repo.
+- **Unraid Icon**: `unraid-template.xml` now points `<Icon>` to `icon.png` (Unraid cannot render the former Vite-template `favicon.svg` and showed a blank icon); removed the unused Vite-template `public/favicon.svg`. The PNG is published in the public `SplitFair_Unraid` repo (`090e56c`), which also got the same template fix.
+- **Unraid WebUI link**: `<WebUI>` used `[PORT:8088]`, but Unraid's `[PORT:x]` is the container port (`DockerClient.php::getControlURL`, replaced by the host port only for NAT mappings). On `br0` there is no mapping, so the link pointed to a non-existent port 8088 while nginx listens on 80; now `[PORT:80]`.
+- **RC Changelog**: `CHANGELOG.rc.md` reduced to ✨ New plus a short summary (first customer-facing entry), the third split model ("equal remaining budget") added, unverifiable WCAG claim removed.
 
 ---
 
 ## Deutsch
 
-### v2026.10.1-dev – 2026-10-19 23:53:00
+### v2026.10.1 – 2026-10-20 00:14:00
 
 #### ✨ Neu
-- **App-Logo**: Vektorquelle `branding/logo.svg` (Kreis, durch eine punktsymmetrische S-Kurve in zwei flächengleiche Hälften geteilt; die Verlaufsfarben halten auf beiden Theme-Hintergründen mindestens 3:1 Kontrast) sowie `branding/logo-512.png` (transparent, mit Headless-Edge gerendert) für das Unraid-Icon. Der Header (`Header.tsx`) importiert das SVG direkt aus `branding/`, `index.html` nutzt es als Favicon.
+- **App-Logo**: Generiertes Logo (S-geteilter Kreis, Violett/Blau, harte Alpha-Kanten) auf den Inhalt zugeschnitten: `branding/logo.png` (320 px, ohne Hochskalieren), `branding/logo-64.png` (Header + Favicon) und das unveränderte `branding/logo-original.png` als Quelle. `Header.tsx` importiert `logo-64.png` direkt aus `branding/`, `index.html` nutzt es als Favicon. Eine zwischenzeitlich selbst gebaute SVG-Variante wurde wieder verworfen.
+- **Versionierung**: `scripts/git-hooks/post-commit` schreibt `version.txt` (`<Jahr>.<Monat>.<gezählte Commits>`, git-ignoriert); ein Commit, dessen Nachricht `[no-bump]` enthält, zählt nicht mit, `SKIPPED=1` deckt den einen früheren Commit ohne Marker ab (`bdd857a`). `vite.config.ts` liefert die Version als virtuelles Modul `virtual:app-version` (Typen in `src/app-version.d.ts`): Dev-Server und lokale Builds zeigen `v<version.txt>-dev` und übernehmen Änderungen der Datei ohne Neustart, CI-/Docker-Builds zeigen das Git-Tag über `ARG APP_VERSION` im `Dockerfile` und `build-args` in `release.yml`. In `branding.ts` steht keine handgetippte Version mehr, `start-dev.ps1` aktiviert die Hooks (`core.hooksPath`), legt `version.txt` bei Bedarf an und zeigt die echte Version; `.gitattributes` erzwingt LF für die Hooks.
 - **Docker-Produktions-Image**: Multi-Stage `Dockerfile` basierend auf `node:22-alpine` (Build) und `nginx:alpine` (Runtime).
 - **Nginx SPA-Konfiguration**: `nginx.conf` mit SPA-Fallback-Routing (`try_files $uri $uri/ /index.html;`), Gzip-Kompression und Cache-Control-Headern für statische Assets.
 - **CI/CD-Workflow**: GitHub Actions Release-Workflow (`.github/workflows/release.yml`) für automatisierte Multi-Arch-Builds (`linux/amd64`, `linux/arm64`) und GHCR-Push bei `v*`-Tags.
@@ -38,6 +42,8 @@
 
 #### 🔄 Refactorings & Optimierungen
 - **Layout-Stabilität**: `scrollbar-gutter: stable both-edges` zur Vermeidung von Layout-Sprüngen bei dynamischen Inhalten, einheitliche KPI-Kartenhöhen und Trennlinien.
-- **Zentrales Branding**: Konsistente Single Source of Truth in `src/branding.ts` mit Version `v2026.10.1-rc1` und `SushiFlux Develop` Autorenschaft.
+- **Zentrales Branding**: Konsistente Single Source of Truth in `src/branding.ts` mit `SushiFlux Develop` Autorenschaft (die Version kommt jetzt aus `virtual:app-version`, siehe Versionierung).
 - **Code-Qualität**: Saubere TypeScript-Typen, 0 Fehler und 0 Warnungen im Build- und Oxlint-Durchlauf.
-- **Unraid-Icon**: `unraid-template.xml` zeigt bei `<Icon>` jetzt auf `icon.png` (Unraid kann das bisherige Vite-Template-`favicon.svg` nicht darstellen und zeigte ein leeres Icon); das ungenutzte `public/favicon.svg` aus dem Vite-Template ist entfernt. Das PNG muss noch in den öffentlichen `SplitFair_Unraid`-Repo gelegt werden.
+- **Unraid-Icon**: `unraid-template.xml` zeigt bei `<Icon>` jetzt auf `icon.png` (Unraid kann das bisherige Vite-Template-`favicon.svg` nicht darstellen und zeigte ein leeres Icon); das ungenutzte `public/favicon.svg` aus dem Vite-Template ist entfernt. Das PNG ist im öffentlichen `SplitFair_Unraid`-Repo veröffentlicht (`090e56c`), der dieselbe Template-Korrektur bekam.
+- **Unraid-WebUI-Link**: `<WebUI>` nutzte `[PORT:8088]`, aber Unraids `[PORT:x]` ist der Container-Port (`DockerClient.php::getControlURL`, nur bei NAT-Mappings durch den Host-Port ersetzt). Auf `br0` gibt es kein Mapping, der Link zeigte daher auf den nicht existierenden Port 8088, während nginx auf 80 lauscht; jetzt `[PORT:80]`.
+- **RC-Changelog**: `CHANGELOG.rc.md` auf ✨ Neu plus kurze Zusammenfassung reduziert (erster Kunden-Eintrag), drittes Aufteilungsmodell („Gleiches Restbudget") ergänzt, nicht belegbare WCAG-Aussage entfernt.
