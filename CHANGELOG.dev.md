@@ -6,6 +6,26 @@
 
 ## English
 
+### v2026.10.3 – 2026-10-21 23:45:00
+
+RC build `v2026.10.3-rc2` (Unraid).
+
+#### 🔧 Fix
+- **Voluntary bonus ("Kulanz") per position**: `calculateSplit` applied the bonus only to the person totals, so the position list and the category cards ignored it. The bonus is now applied per position (`RawPosition` base shares, then the shift step): a bonus person takes the percentage on top of their share in every position with at least one other participant, and exactly that amount relieves the other participants of that position by their share. Positions carried by one person alone (100% single payer) stay unchanged. If every participant of a position gives a bonus, all of them share the relief. A fixed bonus is spread over the shiftable positions by share, the relief never exceeds what the relieved persons pay. Person totals are the sum of the positions again, `ExpensePositionShare.voluntaryAdjustment` carries the part that comes from the bonus. Totals stay the same as before, except for positions that not everybody shares (single payer, participant selection): there no bonus is taken on the part nobody can relieve.
+
+#### ✨ New
+- **Split tag per position**: `src/utils/splitModels.ts` (`getPositionSplitLabel`) names how a position is split (active model, "Gleiche Teile" for a position set to equal parts, participants for a participant selection); shown next to the payer account in `SmartBreakdownHub`. A second tag "inkl. Kulanz" (tooltip: who +/- how much) marks positions with a bonus shift, and the budget cards explain the bonus/relief amount.
+
+#### 🔄 Change
+- **Larger end sums** in the detailed split: position total, shares per person, "Fixkosten gesamt", per-person budget values (label above a 1.2 rem value, negative free budget in red), category amounts and the donut centre. Category amounts no longer wrap (`white-space: nowrap`, the title wraps instead).
+- **Contrast**: person colours used as text (`--person-color`) are darkened with `color-mix` in the light theme (e.g. green 2.3:1 -> 6.4:1 on `#f1f5f9`), unchanged in the dark theme.
+- **Unraid template**: `unraid-template.xml` points to the moving tag `:rc`, so Unraid's "Update" always pulls the newest RC.
+
+#### Tests
+- 108 Vitest tests: the position/total invariants now also run for scenarios with percentage and fixed bonus, plus bonus-specific tests and tests for the tag logic. Against the previous calculation 16 of them fail. No Playwright suite exists yet; the UI was checked with a throw-away browser script. The local Docker build check was skipped (Docker Desktop not running), the CI builds the image.
+
+---
+
 ### v2026.10.2 – 2026-10-20 01:48:00
 
 #### 🔧 Fix
@@ -38,6 +58,26 @@
 ---
 
 ## Deutsch
+
+### v2026.10.3 – 2026-10-21 23:45:00
+
+RC-Build `v2026.10.3-rc2` (Unraid).
+
+#### 🔧 Behoben
+- **Freiwillige Kulanz pro Posten**: `calculateSplit` hat die Kulanz nur auf die Personen-Summen angewendet, Posten-Liste und Kategorie-Karten haben sie ignoriert. Die Kulanz wird jetzt pro Posten angewendet (Basisanteile `RawPosition`, danach der Verschiebe-Schritt): Wer Kulanz gibt, trägt in jedem Posten mit mindestens einer weiteren Person den Prozentsatz seines Anteils zusätzlich, und genau dieser Betrag entlastet die anderen Beteiligten des Postens nach ihrem Anteil. Posten, die nur eine Person trägt (100 % Alleinzahler), bleiben unverändert. Geben alle Beteiligten eines Postens Kulanz, teilen sie sich die Entlastung. Ein fester Betrag verteilt sich nach Anteil auf die verschiebbaren Posten, die Entlastung übersteigt nie, was die Entlasteten in dem Posten zahlen. Die Personen-Summen sind wieder die Summe der Posten, `ExpensePositionShare.voluntaryAdjustment` trägt den Anteil aus der Kulanz. Die Summen bleiben wie bisher, außer bei Posten, die nicht alle teilen (Alleinzahler, Teilnehmerauswahl): dort gibt es keine Kulanz auf den Teil, den niemand entlasten kann.
+
+#### ✨ Neu
+- **Aufteilungs-Tag pro Posten**: `src/utils/splitModels.ts` (`getPositionSplitLabel`) benennt, wie ein Posten aufgeteilt wird (aktives Modell, „Gleiche Teile" bei einem Posten mit gleichen Teilen, Teilnehmer bei einer Teilnehmerauswahl); in `SmartBreakdownHub` neben dem Zahlkonto angezeigt. Ein zweites Tag „inkl. Kulanz" (Tooltip: wer +/- wie viel) markiert Posten mit Kulanz-Verschiebung, die Budget-Karten erklären den Kulanz-/Entlastungsbetrag.
+
+#### 🔄 Geändert
+- **Größere Endsummen** in der detaillierten Aufteilung: Posten-Summe, Anteile pro Person, „Fixkosten gesamt", Budget-Werte pro Person (Beschriftung über einem Wert mit 1,2 rem, negatives freies Budget rot), Kategorie-Beträge und Ringmitte. Kategorie-Beträge brechen nicht mehr um (`white-space: nowrap`, stattdessen bricht der Titel um).
+- **Kontrast**: als Text genutzte Personenfarben (`--person-color`) werden im hellen Design mit `color-mix` abgedunkelt (z. B. Grün 2,3:1 -> 6,4:1 auf `#f1f5f9`), im dunklen Design unverändert.
+- **Unraid-Template**: `unraid-template.xml` zeigt auf das bewegliche Tag `:rc`, dadurch holt „Update" in Unraid immer den neuesten RC.
+
+#### Tests
+- 108 Vitest-Tests: Die Invarianten Posten/Summen laufen jetzt auch für Szenarien mit prozentualer und fester Kulanz, dazu Kulanz-spezifische Tests und Tests für die Tag-Logik. Gegen die vorherige Rechnung scheitern 16 davon. Eine Playwright-Suite gibt es noch nicht; die Oberfläche wurde mit einem Wegwerf-Browserskript geprüft. Der lokale Docker-Build-Check entfiel (Docker Desktop lief nicht), das Image baut die CI.
+
+---
 
 ### v2026.10.2 – 2026-10-20 01:48:00
 

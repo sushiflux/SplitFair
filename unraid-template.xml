@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>SplitFair</Name>
-  <Repository>ghcr.io/sushifluxdevelop/splitfair:v2026.10.1-rc1</Repository>
+  <Repository>ghcr.io/sushifluxdevelop/splitfair:rc</Repository>
   <Registry>https://github.com/SushifluxDevelop/SplitFair/pkgs/container/splitfair</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>

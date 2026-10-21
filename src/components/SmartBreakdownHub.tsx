@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { CalculationResult } from '../types';
 import { formatCurrency, formatPercent } from '../utils/calculations';
+import { getPositionSplitLabel } from '../utils/splitModels';
 
 interface SmartBreakdownHubProps {
   calculation: CalculationResult;
@@ -31,7 +32,7 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
   const [viewMode, setViewMode] = useState<ViewMode>('split');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
 
-  const { totalExpenses, positionBreakdowns, categorySummaries, personResults } = calculation;
+  const { totalExpenses, positionBreakdowns, categorySummaries, personResults, model } = calculation;
 
   // Donut SVG Koordinaten für Kategorien
   const radius = 54;
@@ -46,6 +47,11 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
         {positionBreakdowns.map((b) => {
           const { expense, shares, isPaidFromJoint, payerName } = b;
           const isExclusive = expense.splitType === 'exclusive';
+          const participantNames = (expense.participantIds ?? [])
+            .map((id) => shares.find((s) => s.personId === id)?.personName)
+            .filter((name): name is string => Boolean(name));
+          const splitInfo = getPositionSplitLabel(expense, model, participantNames);
+          const bonusShares = shares.filter((s) => s.voluntaryAdjustment !== 0);
 
           return (
             <div key={expense.id} className="hub-pos-row">
@@ -60,6 +66,23 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
                       {isPaidFromJoint ? '🏦 Gemeinschaftskonto' : `👤 ${payerName}`}
                     </span>
                     {isExclusive && <span className="hub-exclusive-tag">100% Alleinzahler</span>}
+                    {splitInfo && (
+                      <span className="hub-split-tag" title="So wird dieser Posten aufgeteilt">
+                        <Icon icon={splitInfo.icon} width="12" height="12" />
+                        {splitInfo.label}
+                      </span>
+                    )}
+                    {bonusShares.length > 0 && (
+                      <span
+                        className="hub-split-tag"
+                        title={`Kulanz in diesem Posten: ${bonusShares
+                          .map((s) => `${s.personName} ${s.voluntaryAdjustment > 0 ? '+' : '−'}${formatCurrency(Math.abs(s.voluntaryAdjustment))}`)
+                          .join(' · ')}`}
+                      >
+                        <Icon icon="solar:heart-bold" width="12" height="12" className="text-warning" />
+                        inkl. Kulanz
+                      </span>
+                    )}
                   </div>
                   {/* Gestapelter Mini-Splitbalken */}
                   <div className="hub-stacked-bar">
@@ -85,7 +108,7 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
                     <span key={s.personId} className="hub-share-inline-item">
                       <span className="hub-share-dot" style={{ backgroundColor: s.color }} />
                       <span className="hub-share-name">{s.personName}:</span>
-                      <strong style={{ color: s.color }}>{formatCurrency(s.amount)}</strong>
+                      <strong style={{ '--person-color': s.color } as React.CSSProperties}>{formatCurrency(s.amount)}</strong>
                     </span>
                   ))}
                 </div>
@@ -177,7 +200,7 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
 
                     return (
                       <div key={pRes.person.id} className="hub-cat-p-item">
-                        <span className="hub-cat-p-name" style={{ color: pRes.person.color }}>
+                        <span className="hub-cat-p-name" style={{ '--person-color': pRes.person.color } as React.CSSProperties}>
                           {pRes.person.name}:
                         </span>
                         <span className="hub-cat-p-val">
@@ -200,7 +223,7 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
     <div className="hub-budget-view">
       <div className="hub-budget-grid">
         {personResults.map((res) => {
-          const { person, finalShare, sharePercentageOfIncome, remainingBudget } = res;
+          const { person, finalShare, sharePercentageOfIncome, remainingBudget, voluntaryBonusAmount, voluntaryReliefAmount } = res;
           const expensePct = Math.min(100, Math.max(0, sharePercentageOfIncome));
           const pocketPct = Math.max(0, 100 - expensePct);
 
@@ -229,15 +252,37 @@ export const SmartBreakdownHub: React.FC<SmartBreakdownHubProps> = ({
               </div>
 
               <div className="hub-budget-legend-row">
-                <div className="hub-b-legend-item">
-                  <span className="hub-b-dot" style={{ backgroundColor: person.color }} />
-                  <span>Fixkosten: <strong>{formatCurrency(finalShare)}</strong></span>
+                <div className="hub-b-stat">
+                  <span className="hub-b-stat-label">
+                    <span className="hub-b-dot" style={{ backgroundColor: person.color }} />
+                    Fixkosten
+                  </span>
+                  <strong className="hub-b-stat-value">{formatCurrency(finalShare)}</strong>
                 </div>
-                <div className="hub-b-legend-item">
-                  <span className="hub-b-dot bg-success" />
-                  <span>Freies Taschengeld: <strong className="text-success">{formatCurrency(remainingBudget)}</strong></span>
+                <div className="hub-b-stat hub-b-stat-end">
+                  <span className="hub-b-stat-label">
+                    <span className="hub-b-dot bg-success" />
+                    Freies Taschengeld
+                  </span>
+                  <strong className={`hub-b-stat-value ${remainingBudget < 0 ? 'text-danger' : 'text-success'}`}>
+                    {formatCurrency(remainingBudget)}
+                  </strong>
                 </div>
               </div>
+
+              {(voluntaryBonusAmount > 0 || voluntaryReliefAmount > 0) && (
+                <div className="hub-b-note">
+                  <Icon icon="solar:heart-bold" width="13" height="13" className="text-warning" />
+                  <span>
+                    {voluntaryBonusAmount > 0 && (
+                      <>Kulanz: übernimmt zusätzlich <strong>+{formatCurrency(voluntaryBonusAmount)}</strong></>
+                    )}
+                    {voluntaryReliefAmount > 0 && (
+                      <>Entlastet durch Kulanz: <strong>−{formatCurrency(voluntaryReliefAmount)}</strong></>
+                    )}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}

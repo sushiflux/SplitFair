@@ -27,6 +27,15 @@ const CATEGORY_META: Record<ExpenseCategory, { name: string; color: string; icon
   sonstiges: { name: 'Sonstiges & Puffer', color: '#64748b', icon: 'solar:wallet-money-bold-duotone' },
 };
 
+/** Base share of every person in one position, before the voluntary bonus */
+interface RawPosition {
+  expense: Expense;
+  amount: number;
+  isPaidFromJoint: boolean;
+  raw: number[]; // same order as the persons
+  percent: number[]; // base share in percent of the position
+}
+
 export function calculateSplit(
   persons: Person[],
   expenses: Expense[],
@@ -67,8 +76,8 @@ export function calculateSplit(
       ? calculatePocketWeights(persons, expenses, totalIncome, totalExpenses)
       : null;
 
-  // 1. Berechnung pro Position (Detail-Aufschlüsselung)
-  const positionBreakdowns: ExpensePositionBreakdown[] = [];
+  // 1. Basisanteile pro Position (vor freiwilliger Kulanz)
+  const rawPositions: RawPosition[] = [];
 
   expenses.forEach((expense) => {
     const amount = Math.max(0, expense.amount || 0);
@@ -85,23 +94,14 @@ export function calculateSplit(
       }
     }
 
-    const shares: ExpensePositionShare[] = [];
+    const raw = persons.map(() => 0);
+    const percent = persons.map(() => 0);
 
     // Fall A: 100% Alleinzahler
     if (expense.splitType === 'exclusive' && expense.exclusivePayerId) {
-      const payerId = baseCostMap[expense.exclusivePayerId] !== undefined ? expense.exclusivePayerId : persons[0].id;
-      baseCostMap[payerId] += amount;
-
-      persons.forEach((p) => {
-        const isThePayer = p.id === payerId;
-        shares.push({
-          personId: p.id,
-          personName: p.name,
-          color: p.color,
-          amount: isThePayer ? amount : 0,
-          percent: isThePayer ? 100 : 0,
-        });
-      });
+      const payerIndex = Math.max(0, persons.findIndex((p) => p.id === expense.exclusivePayerId));
+      raw[payerIndex] = amount;
+      percent[payerIndex] = 100;
     } else {
       // Fall B: Geteilte Kosten
       let activePersons = persons;
@@ -115,91 +115,109 @@ export function calculateSplit(
       const weightOf = (p: Person) => (pocketWeights ? pocketWeights[p.id] : Math.max(0, p.netIncome || 0));
       const subWeight = activePersons.reduce((sum, p) => sum + weightOf(p), 0);
 
-      persons.forEach((p) => {
-        const isActive = activePersons.some((ap) => ap.id === p.id);
-        if (!isActive) {
-          shares.push({
-            personId: p.id,
-            personName: p.name,
-            color: p.color,
-            amount: 0,
-            percent: 0,
-          });
-          return;
-        }
-
-        let shareAmount = 0;
-        let sharePct = 0;
+      persons.forEach((p, index) => {
+        if (!activePersons.some((ap) => ap.id === p.id)) return;
 
         if (isAlwaysEqual || subWeight === 0) {
-          shareAmount = amount / activePersons.length;
-          sharePct = (1 / activePersons.length) * 100;
+          raw[index] = amount / activePersons.length;
+          percent[index] = (1 / activePersons.length) * 100;
         } else {
           const ratio = weightOf(p) / subWeight;
-          shareAmount = amount * ratio;
-          sharePct = ratio * 100;
+          raw[index] = amount * ratio;
+          percent[index] = ratio * 100;
         }
-
-        baseCostMap[p.id] += shareAmount;
-        shares.push({
-          personId: p.id,
-          personName: p.name,
-          color: p.color,
-          amount: round2(shareAmount),
-          percent: round2(sharePct),
-        });
       });
     }
 
-    const payerPerson = persons.find((p) => p.id === expense.paidByPersonId);
-    const payerName = isPaidFromJoint ? 'Gemeinschaftskonto' : (payerPerson?.name || 'Girokonto');
-
-    positionBreakdowns.push({
-      expense,
-      shares,
-      isPaidFromJoint,
-      payerName,
+    rawPositions.push({ expense, amount, isPaidFromJoint, raw, percent });
+    raw.forEach((value, index) => {
+      baseCostMap[persons[index].id] += value;
     });
   });
 
-  // 2. (Modell "Gleiches Restbudget" ist bereits in den Positionen oben berücksichtigt, siehe calculatePocketWeights)
+  // 2. (Modell "Gleiches Restbudget" ist bereits in den Basisanteilen oben berücksichtigt, siehe calculatePocketWeights)
 
-  // 3. Freiwilliger Kulanz-Aufschlag (+5%, +10%)
-  const bonusAmounts: Record<string, number> = {};
-  let totalBonusPool = 0;
+  // 3. Freiwillige Kulanz (+5%, +10%), pro Position:
+  //    Wer Kulanz gibt, trägt in jeder Position mit mindestens einer weiteren Person den Prozentsatz seines Anteils
+  //    zusätzlich. Genau dieser Betrag entlastet die anderen Beteiligten dieser Position (nach ihrem Anteil).
+  //    Positionen, die nur eine Person trägt (100% Alleinzahler), bleiben unverändert.
+  //    Dadurch passen Positionen, Kategorien und Personen-Summen immer zusammen.
+  const bonusPct = persons.map((p) => Math.max(0, p.voluntaryBonusPercent || 0));
+  const bonusFixed = persons.map((p) => Math.max(0, p.voluntaryBonusFixed || 0));
+  const takesBonus = persons.map((_, i) => bonusPct[i] > 0 || bonusFixed[i] > 0);
 
-  persons.forEach((p) => {
-    const base = baseCostMap[p.id] || 0;
-    const pct = Math.max(0, p.voluntaryBonusPercent || 0);
-    const fixed = Math.max(0, p.voluntaryBonusFixed || 0);
-    const bonus = base * (pct / 100) + fixed;
-    bonusAmounts[p.id] = bonus;
-    totalBonusPool += bonus;
+  const participantsOf = (raw: number[]) => raw.map((value, i) => (value > 0 ? i : -1)).filter((i) => i >= 0);
+  const isShiftable = (participants: number[]) => participants.length >= 2 && participants.some((i) => takesBonus[i]);
+  // Relieved are the participants without a bonus; if every participant gives one, all of them share the relief
+  const receiversOf = (participants: number[]) => {
+    const withoutBonus = participants.filter((i) => !takesBonus[i]);
+    return withoutBonus.length > 0 ? withoutBonus : participants;
+  };
+
+  // A fixed bonus is spread over the positions where a shift is possible, in proportion to the person's share
+  const shiftableBase = persons.map(() => 0);
+  rawPositions.forEach((pos) => {
+    const participants = participantsOf(pos.raw);
+    if (!isShiftable(participants)) return;
+    participants.forEach((i) => {
+      if (takesBonus[i]) shiftableBase[i] += pos.raw[i];
+    });
   });
 
-  const reliefAmounts: Record<string, number> = {};
-  const nonBonusPersons = persons.filter((p) => (p.voluntaryBonusPercent || 0) <= 0 && (p.voluntaryBonusFixed || 0) <= 0);
+  const bonusAmounts = persons.map(() => 0);
+  const reliefAmounts = persons.map(() => 0);
 
-  if (totalBonusPool > 0) {
-    if (nonBonusPersons.length > 0) {
-      const nonBonusBaseTotal = nonBonusPersons.reduce((sum, p) => sum + (baseCostMap[p.id] || 0), 0);
-      nonBonusPersons.forEach((p) => {
-        const ratio = nonBonusBaseTotal > 0 ? (baseCostMap[p.id] || 0) / nonBonusBaseTotal : 1 / nonBonusPersons.length;
-        reliefAmounts[p.id] = totalBonusPool * ratio;
+  const positionBreakdowns: ExpensePositionBreakdown[] = rawPositions.map((pos) => {
+    const adjustment = persons.map(() => 0);
+    const participants = participantsOf(pos.raw);
+
+    if (isShiftable(participants)) {
+      const wanted = persons.map((_, i) =>
+        takesBonus[i] && pos.raw[i] > 0
+          ? pos.raw[i] * (bonusPct[i] / 100) + (shiftableBase[i] > 0 ? (bonusFixed[i] * pos.raw[i]) / shiftableBase[i] : 0)
+          : 0
+      );
+      const wantedTotal = wanted.reduce((a, b) => a + b, 0);
+      const receivers = receiversOf(participants);
+      const receiverBase = receivers.reduce((sum, i) => sum + pos.raw[i], 0);
+      // The relief can never exceed what the relieved persons pay in this position
+      const shifted = Math.min(wantedTotal, receiverBase);
+      const scale = wantedTotal > 0 ? shifted / wantedTotal : 0;
+
+      wanted.forEach((value, i) => {
+        adjustment[i] += value * scale;
+        bonusAmounts[i] += value * scale;
       });
-    } else {
-      const avgBonus = totalBonusPool / persons.length;
-      persons.forEach((p) => {
-        reliefAmounts[p.id] = avgBonus;
+      receivers.forEach((i) => {
+        const relief = (shifted * pos.raw[i]) / receiverBase;
+        adjustment[i] -= relief;
+        reliefAmounts[i] += relief;
       });
     }
-  }
+
+    const shares: ExpensePositionShare[] = persons.map((p, i) => {
+      const value = pos.raw[i] + adjustment[i];
+      return {
+        personId: p.id,
+        personName: p.name,
+        color: p.color,
+        amount: round2(value),
+        percent: pos.amount > 0 ? round2((value / pos.amount) * 100) : round2(pos.percent[i]),
+        voluntaryAdjustment: round2(adjustment[i]),
+      };
+    });
+
+    const payerPerson = persons.find((p) => p.id === pos.expense.paidByPersonId);
+    const payerName = pos.isPaidFromJoint ? 'Gemeinschaftskonto' : (payerPerson?.name || 'Girokonto');
+
+    return { expense: pos.expense, shares, isPaidFromJoint: pos.isPaidFromJoint, payerName };
+  });
 
   // 4. PersonResults
-  const personResults: PersonResult[] = persons.map((p) => {
+  const personResults: PersonResult[] = persons.map((p, index) => {
     const baseShare = round2(baseCostMap[p.id] || 0);
-    const voluntaryBonusAmount = round2(bonusAmounts[p.id] || 0);
-    const voluntaryReliefAmount = round2(reliefAmounts[p.id] || 0);
+    const voluntaryBonusAmount = round2(bonusAmounts[index] || 0);
+    const voluntaryReliefAmount = round2(reliefAmounts[index] || 0);
 
     let finalShare = Math.max(0, round2(baseShare + voluntaryBonusAmount - voluntaryReliefAmount));
     const netIncome = Math.max(0, p.netIncome || 0);

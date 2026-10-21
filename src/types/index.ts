@@ -65,6 +65,7 @@ export interface ExpensePositionShare {
   color: string;
   amount: number;
   percent: number;
+  voluntaryAdjustment: number; // Part of the amount that comes from the voluntary bonus: + takes on more, - is relieved
 }
 
 export interface ExpensePositionBreakdown {

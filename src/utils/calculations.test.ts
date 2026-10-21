@@ -5,13 +5,13 @@ import { calculateSplit } from './calculations';
 
 const MODELS: SplitModel[] = ['proportional', 'equal', 'equal_pocket'];
 
-const person = (id: string, netIncome: number): Person => ({
+const person = (id: string, netIncome: number, voluntaryBonusPercent = 0, voluntaryBonusFixed = 0): Person => ({
   id,
   name: id.toUpperCase(),
   netIncome,
   color: '#000000',
-  voluntaryBonusPercent: 0,
-  voluntaryBonusFixed: 0,
+  voluntaryBonusPercent,
+  voluntaryBonusFixed,
 });
 
 const expense = (
@@ -60,6 +60,18 @@ const scenarios: { name: string; persons: Person[]; expenses: Expense[] }[] = [
     expenses: [expense('rent', 1500), expense('club', 200, 'custom_participants', { participantIds: ['a', 'b'] })],
   },
   { name: 'one person with a very low income', persons: [person('a', 5000), person('b', 600)], expenses: [expense('rent', 1800), expense('power', 200)] },
+  {
+    name: 'one person takes a 10% bonus, with a 100% single payer position',
+    persons: [person('a', 3000, 10), person('b', 2000)],
+    expenses: [expense('rent', 1200), expense('power', 100), expense('car', 300, 'exclusive', { exclusivePayerId: 'a' })],
+  },
+  {
+    name: 'three people, two bonuses and a participant selection',
+    persons: [person('a', 3000, 10), person('b', 2000), person('c', 1500, 5)],
+    expenses: [expense('rent', 1500), expense('club', 200, 'custom_participants', { participantIds: ['a', 'b'] })],
+  },
+  { name: 'a fixed bonus', persons: [person('a', 3000, 0, 50), person('b', 2000)], expenses: [expense('rent', 1200), expense('power', 100)] },
+  { name: 'everybody takes a bonus', persons: [person('a', 3000, 10), person('b', 2000, 5)], expenses: [expense('rent', 1200), expense('power', 100)] },
 ];
 
 describe.each(scenarios)('calculateSplit: $name', ({ persons, expenses }) => {
@@ -135,6 +147,75 @@ describe('calculateSplit: model results', () => {
     const r = calculateSplit([person('a', 5000), person('b', 600)], [expense('rent', 1800), expense('power', 200)], 'equal_pocket');
     expect(finalShare(r, 'b')).toBe(0);
     expect(finalShare(r, 'a')).toBeCloseTo(2000, 1);
+  });
+});
+
+describe('calculateSplit: voluntary bonus', () => {
+  const rent = [expense('rent', 1200)];
+
+  it('lets the person take the percentage on top and relieves the other by the same amount, per position', () => {
+    const r = calculateSplit([person('a', 3000, 10), person('b', 2000)], rent, 'proportional');
+    expect(shareOf(r, 'rent', 'a')).toBeCloseTo(792, 2); // 720 + 10%
+    expect(shareOf(r, 'rent', 'b')).toBeCloseTo(408, 2); // 480 - 72
+  });
+
+  // Regression: the position details used to ignore the bonus, only the person totals changed
+  it('shows the bonus in the position details and not only in the person totals', () => {
+    const without = calculateSplit(duo, rent, 'proportional');
+    const withBonus = calculateSplit([person('a', 3000, 10), person('b', 2000)], rent, 'proportional');
+    expect(shareOf(withBonus, 'rent', 'a')).toBeGreaterThan(shareOf(without, 'rent', 'a'));
+    expect(shareOf(withBonus, 'rent', 'a')).toBeCloseTo(finalShare(withBonus, 'a'), 1);
+  });
+
+  it('works in every model', () => {
+    for (const model of MODELS) {
+      const without = calculateSplit(duo, rent, model);
+      const withBonus = calculateSplit([person('a', 3000, 10), person('b', 2000)], rent, model);
+      expect(finalShare(withBonus, 'a')).toBeGreaterThan(finalShare(without, 'a'));
+      expect(finalShare(withBonus, 'b')).toBeLessThan(finalShare(without, 'b'));
+    }
+  });
+
+  it('marks the adjustment per position: plus for the one who takes it on, minus for the relieved', () => {
+    const r = calculateSplit([person('a', 3000, 10), person('b', 2000)], rent, 'proportional');
+    const shares = r.positionBreakdowns[0].shares;
+    expect(shares.find((s) => s.personId === 'a')!.voluntaryAdjustment).toBeCloseTo(72, 2);
+    expect(shares.find((s) => s.personId === 'b')!.voluntaryAdjustment).toBeCloseTo(-72, 2);
+  });
+
+  it('reports bonus and relief that add up to the same amount', () => {
+    const r = calculateSplit([person('a', 3000, 10), person('b', 2000), person('c', 1500)], rent, 'proportional');
+    const bonus = r.personResults.reduce((s, x) => s + x.voluntaryBonusAmount, 0);
+    const relief = r.personResults.reduce((s, x) => s + x.voluntaryReliefAmount, 0);
+    expect(bonus).toBeGreaterThan(0);
+    expect(bonus).toBeCloseTo(relief, 1);
+  });
+
+  it('leaves a 100% single payer position untouched, nobody else could be relieved there', () => {
+    const car = [expense('car', 300, 'exclusive', { exclusivePayerId: 'a' })];
+    const r = calculateSplit([person('a', 3000, 10), person('b', 2000)], car, 'proportional');
+    expect(shareOf(r, 'car', 'a')).toBeCloseTo(300, 2);
+    expect(shareOf(r, 'car', 'b')).toBeCloseTo(0, 2);
+    expect(r.personResults[0].voluntaryBonusAmount).toBe(0);
+  });
+
+  it('takes a fixed bonus amount on top and relieves the other by that amount', () => {
+    const base = calculateSplit(duo, rent, 'proportional');
+    const r = calculateSplit([person('a', 3000, 0, 50), person('b', 2000)], rent, 'proportional');
+    expect(finalShare(r, 'a')).toBeCloseTo(finalShare(base, 'a') + 50, 1);
+    expect(finalShare(r, 'b')).toBeCloseTo(finalShare(base, 'b') - 50, 1);
+  });
+
+  it('never relieves somebody below zero, however high the fixed bonus is', () => {
+    const r = calculateSplit([person('a', 3000, 0, 5000), person('b', 2000)], rent, 'proportional');
+    expect(finalShare(r, 'b')).toBeCloseTo(0, 1);
+    expect(finalShare(r, 'a')).toBeCloseTo(1200, 1);
+  });
+
+  it('changes nothing for a bonus of 0', () => {
+    const a = calculateSplit(duo, rent, 'proportional');
+    const b = calculateSplit([person('a', 3000, 0), person('b', 2000, 0)], rent, 'proportional');
+    expect(finalShare(b, 'a')).toBe(finalShare(a, 'a'));
   });
 });
 
