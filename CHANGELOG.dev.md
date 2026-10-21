@@ -6,6 +6,22 @@
 
 ## English
 
+### v2026.10.4 – 2026-10-22 00:15:00
+
+#### ✨ New
+- **Four model columns in the comparison** (`UnifiedModelTable`): "Aktuelle Konfiguration" (every position follows its own rule from "Kosten & Personen") plus "Fair nach Netto", "50:50" and "Gleiches Restbudget", each applied to ALL positions, so the rules of single positions (100% person, equal parts, selection) are ignored there. `SplitModel` is now `'configured' | 'all_proportional' | 'all_equal' | 'all_equal_pocket'`; `calculateSplit` drops the position rules for the `all_*` models (`withoutPositionRule`, the given expenses are not changed) and returns the rule that was really used in `positionBreakdowns[].expense`, so the detail view tags match. `splitModels.ts` got `getSplitMethod`, `migrateSplitModel` and the column labels.
+- **Note while a column overrides the position rules** (`ModelOverrideNote`): shown in the overview and in "Kosten & Personen", with a button back to the configured plan.
+
+#### 🔄 Change
+- **Stored models are converted** (`normalizeScenarios` in `storage.ts`, used when loading and when importing a JSON backup): the old `proportional` becomes `configured` (same numbers as before), `equal` and `equal_pocket` become `all_equal` and `all_equal_pocket` (now for all positions, so numbers can differ for households that use position rules). The new names make the conversion unambiguous and safe to run again. New households start with "configured".
+- **"Fair nach Netto" in the fixed-cost dropdown** now really means fair by net income in the configured plan; before it silently followed the model chosen above, which was misleading.
+- The unused components `ModelSelector` and `ModelComparison` only got the new model names so they still compile.
+
+#### Tests
+- 162 Vitest tests (was 108): a scenario with six positions of different rules, "configured versus all positions" (every position changes between the `all_*` models, the given expenses stay untouched), tests for `migrateSplitModel` and the new `storage.test.ts`. The UI was checked in the browser: four columns, notes, tags and the conversion of all three old stored models. No Playwright suite yet.
+
+---
+
 ### v2026.10.3 – 2026-10-21 23:52:00
 
 RC build `v2026.10.3-rc2` (Unraid), rebuilt once on a later commit (tag moved, no version bump, commit marked `[no-bump]`).
@@ -60,6 +76,22 @@ RC build `v2026.10.3-rc2` (Unraid), rebuilt once on a later commit (tag moved, n
 ---
 
 ## Deutsch
+
+### v2026.10.4 – 2026-10-22 00:15:00
+
+#### ✨ Neu
+- **Vier Modellspalten im Vergleich** (`UnifiedModelTable`): „Aktuelle Konfiguration" (jeder Posten folgt seiner eigenen Regel aus „Kosten & Personen") plus „Fair nach Netto", „50:50" und „Gleiches Restbudget", jeweils für ALLE Posten angewendet, die Regeln einzelner Posten (100 % Person, gleiche Teile, Auswahl) werden dort also ignoriert. `SplitModel` ist jetzt `'configured' | 'all_proportional' | 'all_equal' | 'all_equal_pocket'`; `calculateSplit` lässt die Posten-Regeln bei den `all_*`-Modellen weg (`withoutPositionRule`, die übergebenen Fixkosten bleiben unverändert) und liefert in `positionBreakdowns[].expense` die Regel, die wirklich benutzt wurde, damit die Tags der Detail-Ansicht stimmen. `splitModels.ts` hat `getSplitMethod`, `migrateSplitModel` und die Spaltentitel bekommen.
+- **Hinweis, solange eine Spalte die Posten-Regeln überstimmt** (`ModelOverrideNote`): in der Übersicht und in „Kosten & Personen", mit einem Knopf zurück zur aktuellen Konfiguration.
+
+#### 🔄 Geändert
+- **Gespeicherte Modelle werden umgesetzt** (`normalizeScenarios` in `storage.ts`, beim Laden und beim Import eines JSON-Backups): das alte `proportional` wird zu `configured` (gleiche Zahlen wie vorher), `equal` und `equal_pocket` werden zu `all_equal` und `all_equal_pocket` (jetzt für alle Posten, die Zahlen können sich bei Haushalten mit Posten-Regeln also ändern). Die neuen Namen machen die Umsetzung eindeutig und wiederholbar. Neue Haushalte starten mit „configured".
+- **„Fair nach Netto" im Fixkosten-Dropdown** bedeutet in der aktuellen Konfiguration jetzt wirklich fair nach Netto; vorher folgte die Option unbemerkt dem oben gewählten Modell, das war irreführend.
+- Die ungenutzten Komponenten `ModelSelector` und `ModelComparison` haben nur die neuen Modellnamen bekommen, damit sie weiter kompilieren.
+
+#### Tests
+- 162 Vitest-Tests (vorher 108): ein Szenario mit sechs Posten mit unterschiedlichen Regeln, „Konfiguration gegen alle Posten" (jeder Posten ändert sich zwischen den `all_*`-Modellen, die übergebenen Fixkosten bleiben unberührt), Tests für `migrateSplitModel` und die neue `storage.test.ts`. Die Oberfläche wurde im Browser geprüft: vier Spalten, Hinweise, Tags und die Umsetzung aller drei alten gespeicherten Modelle. Noch keine Playwright-Suite.
+
+---
 
 ### v2026.10.3 – 2026-10-21 23:52:00
 

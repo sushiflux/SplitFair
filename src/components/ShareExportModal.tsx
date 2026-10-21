@@ -3,7 +3,7 @@ import { Icon } from '@iconify/react';
 import type { CalculationResult, HouseholdScenario } from '../types';
 import { BRANDING } from '../branding';
 import { formatCurrency, formatPercent } from '../utils/calculations';
-import { exportScenariosAsJSON } from '../utils/storage';
+import { exportScenariosAsJSON, normalizeScenarios } from '../utils/storage';
 
 interface ShareExportModalProps {
   isOpen: boolean;
@@ -65,7 +65,7 @@ export const ShareExportModal: React.FC<ShareExportModalProps> = ({
       try {
         const parsed = JSON.parse(event.target?.result as string);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          onImportScenarios(parsed);
+          onImportScenarios(normalizeScenarios(parsed));
           setImportError(null);
           onClose();
         } else {

@@ -1,5 +1,6 @@
 import type { HouseholdScenario } from '../types';
 import { DEFAULT_SCENARIOS } from './presets';
+import { migrateSplitModel } from './splitModels';
 
 const STORAGE_KEY = 'splitfair_scenarios_v1';
 const ACTIVE_SCENARIO_KEY = 'splitfair_active_scenario_id';
@@ -14,19 +15,25 @@ function sanitizeIcon(icon?: string): string {
   return icon;
 }
 
+/** Brings scenarios from the browser storage or from an imported backup up to the current format */
+export function normalizeScenarios(scenarios: HouseholdScenario[]): HouseholdScenario[] {
+  return scenarios.map((sc) => ({
+    ...sc,
+    activeModel: migrateSplitModel(sc.activeModel),
+    expenses: (sc.expenses || []).map((exp) => ({
+      ...exp,
+      icon: sanitizeIcon(exp.icon),
+    })),
+  }));
+}
+
 export function loadScenarios(): HouseholdScenario[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return DEFAULT_SCENARIOS;
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed) && parsed.length > 0) {
-      return parsed.map((sc: HouseholdScenario) => ({
-        ...sc,
-        expenses: (sc.expenses || []).map((exp) => ({
-          ...exp,
-          icon: sanitizeIcon(exp.icon),
-        })),
-      }));
+      return normalizeScenarios(parsed);
     }
   } catch (err) {
     console.error('Fehler beim Laden aus LocalStorage:', err);

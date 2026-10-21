@@ -10,17 +10,17 @@ interface ModelSelectorProps {
 export const ModelSelector: React.FC<ModelSelectorProps> = ({ currentModel, onChangeModel }) => {
   const models: { id: SplitModel; label: string; icon: string }[] = [
     {
-      id: 'proportional',
+      id: 'all_proportional',
       label: 'Fair nach Netto',
       icon: 'solar:scale-bold',
     },
     {
-      id: 'equal',
+      id: 'all_equal',
       label: '50:50 (Gleiche Teile)',
       icon: 'solar:users-group-two-rounded-bold',
     },
     {
-      id: 'equal_pocket',
+      id: 'all_equal_pocket',
       label: 'Gleiches Restbudget',
       icon: 'solar:wallet-money-bold',
     },

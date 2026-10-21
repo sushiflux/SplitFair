@@ -11,6 +11,7 @@ import type {
   TransferInstruction,
 } from '../types';
 import { JOINT_ACCOUNT_ID } from '../types';
+import { getSplitMethod } from './splitModels';
 
 export function round2(num: number): number {
   return Math.round((num + Number.EPSILON) * 100) / 100;
@@ -36,10 +37,15 @@ interface RawPosition {
   percent: number[]; // base share in percent of the position
 }
 
+/** A position that simply follows the model: the rule set for the single position (100% payer, equal parts, selection) is dropped */
+function withoutPositionRule(expense: Expense): Expense {
+  return { ...expense, splitType: 'default', exclusivePayerId: undefined, participantIds: undefined };
+}
+
 export function calculateSplit(
   persons: Person[],
   expenses: Expense[],
-  model: SplitModel = 'proportional'
+  model: SplitModel = 'configured'
 ): CalculationResult {
   const totalIncome = persons.reduce((sum, p) => sum + Math.max(0, p.netIncome || 0), 0);
   const totalExpenses = expenses.reduce((sum, e) => sum + Math.max(0, e.amount || 0), 0);
@@ -69,17 +75,22 @@ export function calculateSplit(
     paidMap[p.id] = 0;
   });
 
+  // "Configured" honours the rule of every position. The "all ..." models apply ONE method to all positions,
+  // so the rules of the single positions are ignored (the positions returned below show the rule that was used).
+  const method = getSplitMethod(model);
+  const positions = model === 'configured' ? expenses : expenses.map(withoutPositionRule);
+
   // "Equal pocket" needs its per-person weights before the positions are split, so that the per-position
   // shares and the person totals come from the same calculation and can never disagree.
   const pocketWeights =
-    model === 'equal_pocket' && totalIncome > 0 && totalExpenses > 0
-      ? calculatePocketWeights(persons, expenses, totalIncome, totalExpenses)
+    method === 'equal_pocket' && totalIncome > 0 && totalExpenses > 0
+      ? calculatePocketWeights(persons, positions, totalIncome, totalExpenses)
       : null;
 
   // 1. Basisanteile pro Position (vor freiwilliger Kulanz)
   const rawPositions: RawPosition[] = [];
 
-  expenses.forEach((expense) => {
+  positions.forEach((expense) => {
     const amount = Math.max(0, expense.amount || 0);
     const isPaidFromJoint = expense.paidByPersonId === JOINT_ACCOUNT_ID;
 
@@ -110,7 +121,7 @@ export function calculateSplit(
         if (filtered.length > 0) activePersons = filtered;
       }
 
-      const isAlwaysEqual = expense.splitType === 'equal' || model === 'equal';
+      const isAlwaysEqual = expense.splitType === 'equal' || method === 'equal';
       // Weight of a person for this position: the net income, or the "equal pocket" weight in that model
       const weightOf = (p: Person) => (pocketWeights ? pocketWeights[p.id] : Math.max(0, p.netIncome || 0));
       const subWeight = activePersons.reduce((sum, p) => sum + weightOf(p), 0);

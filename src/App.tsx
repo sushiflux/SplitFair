@@ -5,6 +5,7 @@ import type { AppTab } from './components/NavigationTabs';
 import { PersonList } from './components/PersonList';
 import { ExpenseList } from './components/ExpenseList';
 import { UnifiedModelTable } from './components/UnifiedModelTable';
+import { ModelOverrideNote } from './components/ModelOverrideNote';
 import { TransferInstructions } from './components/TransferInstructions';
 import { SmartBreakdownHub } from './components/SmartBreakdownHub';
 import { ShareExportModal } from './components/ShareExportModal';
@@ -190,6 +191,11 @@ export const App: React.FC = () => {
            ========================================================================= */}
         {activeTab === 'settings' && (
           <div className="settings-widescreen-grid">
+            {/* Hint while an "all positions" model overrides the rules set below */}
+            <div className="settings-full-row">
+              <ModelOverrideNote model={activeScenario.activeModel} onChangeModel={handleChangeModel} />
+            </div>
+
             {/* Linke Spalte: Personen & Nettoeinkommen */}
             <div className="settings-col-persons">
               <PersonList

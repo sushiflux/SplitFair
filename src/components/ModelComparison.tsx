@@ -9,9 +9,9 @@ interface ModelComparisonProps {
 }
 
 export const ModelComparison: React.FC<ModelComparisonProps> = ({ persons, expenses }) => {
-  const propResult = calculateSplit(persons, expenses, 'proportional');
-  const equalResult = calculateSplit(persons, expenses, 'equal');
-  const pocketResult = calculateSplit(persons, expenses, 'equal_pocket');
+  const propResult = calculateSplit(persons, expenses, 'all_proportional');
+  const equalResult = calculateSplit(persons, expenses, 'all_equal');
+  const pocketResult = calculateSplit(persons, expenses, 'all_equal_pocket');
 
   return (
     <div className="comparison-section card">

@@ -1,4 +1,8 @@
-export type SplitModel = 'proportional' | 'equal' | 'equal_pocket';
+/**
+ * configured: every position follows its own rule from "Kosten & Personen" (standard positions: fair by net income)
+ * all_*: one method for ALL positions, the rules of the single positions are ignored
+ */
+export type SplitModel = 'configured' | 'all_proportional' | 'all_equal' | 'all_equal_pocket';
 
 export type ExpenseSplitType = 'default' | 'equal' | 'exclusive' | 'custom_participants';
 

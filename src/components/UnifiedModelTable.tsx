@@ -1,7 +1,9 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
-import type { Expense, Person, SplitModel } from '../types';
+import type { CalculationResult, Expense, Person, SplitModel } from '../types';
 import { calculateSplit, formatCurrency, formatPercent } from '../utils/calculations';
+import { SPLIT_METHOD_ICONS, SPLIT_MODEL_LABELS } from '../utils/splitModels';
+import { ModelOverrideNote } from './ModelOverrideNote';
 
 interface UnifiedModelTableProps {
   persons: Person[];
@@ -16,38 +18,48 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
   activeModel,
   onChangeModel,
 }) => {
-  // Berechnung aller 3 Modelle im direkten Vergleich
-  const propRes = calculateSplit(persons, expenses, 'proportional');
-  const equalRes = calculateSplit(persons, expenses, 'equal');
-  const pocketRes = calculateSplit(persons, expenses, 'equal_pocket');
+  // All four models side by side: the configured plan, and one method applied to all positions
+  const results: Record<SplitModel, CalculationResult> = {
+    configured: calculateSplit(persons, expenses, 'configured'),
+    all_proportional: calculateSplit(persons, expenses, 'all_proportional'),
+    all_equal: calculateSplit(persons, expenses, 'all_equal'),
+    all_equal_pocket: calculateSplit(persons, expenses, 'all_equal_pocket'),
+  };
 
-  const { totalIncome, totalExpenses } = propRes;
+  const { totalIncome, totalExpenses } = results.configured;
   const householdExpenseRatio = totalIncome > 0 ? (totalExpenses / totalIncome) * 100 : 0;
 
   // Aktives Ergebnis für den visuellen Balken
-  const currentRes = activeModel === 'proportional' ? propRes : activeModel === 'equal' ? equalRes : pocketRes;
+  const currentRes = results[activeModel];
 
   const models: { id: SplitModel; title: string; subtitle: string; icon: string; badge?: string }[] = [
     {
-      id: 'proportional',
-      title: 'Fair nach Netto',
-      subtitle: 'Proportionale Belastung',
-      icon: 'solar:scale-bold',
+      id: 'configured',
+      title: SPLIT_MODEL_LABELS.configured,
+      subtitle: 'Wie bei den Fixkosten eingestellt',
+      icon: 'solar:settings-bold',
+    },
+    {
+      id: 'all_proportional',
+      title: SPLIT_MODEL_LABELS.all_proportional,
+      subtitle: 'Für alle Posten',
+      icon: SPLIT_METHOD_ICONS.proportional,
       badge: 'Empfohlen',
     },
     {
-      id: 'equal',
-      title: '50:50 (1/n)',
-      subtitle: 'Zu gleichen Teilen',
-      icon: 'solar:users-group-two-rounded-bold',
+      id: 'all_equal',
+      title: SPLIT_MODEL_LABELS.all_equal,
+      subtitle: 'Für alle Posten',
+      icon: SPLIT_METHOD_ICONS.equal,
     },
     {
-      id: 'equal_pocket',
-      title: 'Gleiches Restbudget',
-      subtitle: 'Gleiches Taschengeld',
-      icon: 'solar:wallet-money-bold',
+      id: 'all_equal_pocket',
+      title: SPLIT_MODEL_LABELS.all_equal_pocket,
+      subtitle: 'Für alle Posten',
+      icon: SPLIT_METHOD_ICONS.equal_pocket,
     },
   ];
+  const activeTitle = SPLIT_MODEL_LABELS[activeModel];
 
   return (
     <div className="unified-table-section card highlight-card">
@@ -57,7 +69,7 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
           <Icon icon="solar:chart-2-bold-duotone" width="20" height="20" className="text-primary" />
           <h2 className="section-title">Ergebnis & Modellvergleich</h2>
         </div>
-        <span className="section-hint">Klicke auf ein Modell, um es für die Überweisungen zu aktivieren</span>
+        <span className="section-hint">Klicke auf eine Spalte, um sie für Überweisungen und Details zu aktivieren</span>
       </div>
 
       {/* Kompakte KPI-Leiste mit durchgehenden Spaltentrennern */}
@@ -76,7 +88,7 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
         </div>
       </div>
 
-      {/* Interaktive Tabelle aller 3 Modelle nebeneinander */}
+      {/* Interaktive Tabelle aller 4 Modelle nebeneinander */}
       <div className="unified-table-wrap">
         <table className="unified-comparison-table">
           <thead>
@@ -87,9 +99,9 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
                 return (
                   <th
                     key={m.id}
-                    className={`col-model-th ${isActive ? 'active-col' : ''}`}
+                    className={`col-model-th ${m.id === 'all_proportional' ? 'col-group-start' : ''} ${isActive ? 'active-col' : ''}`}
                     onClick={() => onChangeModel(m.id)}
-                    title={`Klicken um "${m.title}" zu aktivieren`}
+                    title={`Klicken um "${m.title}" (${m.subtitle}) zu aktivieren`}
                   >
                     <div className="th-top-row">
                       <div className="th-title-group">
@@ -98,6 +110,7 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
                       </div>
                       {m.badge && <span className="th-badge-rec">{m.badge}</span>}
                     </div>
+                    <div className="th-model-sub">{m.subtitle}</div>
 
                     <div className="th-action-pill">
                       {isActive ? (
@@ -116,15 +129,10 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
           </thead>
           <tbody>
             {persons.map((person) => {
-              const rProp = propRes.personResults.find((r) => r.person.id === person.id);
-              const rEqual = equalRes.personResults.find((r) => r.person.id === person.id);
-              const rPocket = pocketRes.personResults.find((r) => r.person.id === person.id);
-
-              const modelResults = [
-                { modelId: 'proportional' as SplitModel, res: rProp },
-                { modelId: 'equal' as SplitModel, res: rEqual },
-                { modelId: 'equal_pocket' as SplitModel, res: rPocket },
-              ];
+              const modelResults = models.map((m) => ({
+                modelId: m.id,
+                res: results[m.id].personResults.find((r) => r.person.id === person.id),
+              }));
 
               return (
                 <tr key={person.id}>
@@ -141,7 +149,7 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
                     </div>
                   </td>
 
-                  {/* 3 Modell Spalten */}
+                  {/* 4 Modell Spalten */}
                   {modelResults.map(({ modelId, res }) => {
                     const isActive = activeModel === modelId;
                     const finalShare = res?.finalShare || 0;
@@ -153,7 +161,7 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
                     return (
                       <td
                         key={modelId}
-                        className={`col-model-td ${isActive ? 'active-col' : ''}`}
+                        className={`col-model-td ${modelId === 'all_proportional' ? 'col-group-start' : ''} ${isActive ? 'active-col' : ''}`}
                         onClick={() => onChangeModel(modelId)}
                       >
                         <div className="cell-share-row">
@@ -185,11 +193,13 @@ export const UnifiedModelTable: React.FC<UnifiedModelTableProps> = ({
         </table>
       </div>
 
+      <ModelOverrideNote model={activeModel} onChangeModel={onChangeModel} />
+
       {/* Visueller Verteilungsbalken des aktiven Modells */}
       <div className="split-visualizer-box-compact">
         <div className="split-visualizer-header">
           <span className="split-visualizer-title">
-            Aufteilung im aktiven Modell ({models.find((m) => m.id === activeModel)?.title}):
+            Aufteilung im aktiven Modell ({activeTitle}):
           </span>
           <div className="split-visualizer-legend">
             {currentRes.personResults.map((r) => (

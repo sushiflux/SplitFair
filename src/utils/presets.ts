@@ -37,7 +37,7 @@ export const DEFAULT_SCENARIOS: HouseholdScenario[] = [
     id: 'paar-standard',
     name: 'Unser Haushalt (Paar)',
     currency: '€',
-    activeModel: 'proportional',
+    activeModel: 'configured',
     updatedAt: new Date().toISOString(),
     persons: [
       {
@@ -110,7 +110,7 @@ export const DEFAULT_SCENARIOS: HouseholdScenario[] = [
     id: 'wg-kastanie',
     name: '3er-WG Kastanie',
     currency: '€',
-    activeModel: 'proportional',
+    activeModel: 'configured',
     updatedAt: new Date().toISOString(),
     persons: [
       {
