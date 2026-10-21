@@ -6,9 +6,9 @@
 
 ## English
 
-### v2026.10.3 – 2026-10-21 23:45:00
+### v2026.10.3 – 2026-10-21 23:52:00
 
-RC build `v2026.10.3-rc2` (Unraid).
+RC build `v2026.10.3-rc2` (Unraid), rebuilt once on a later commit (tag moved, no version bump, commit marked `[no-bump]`).
 
 #### 🔧 Fix
 - **Voluntary bonus ("Kulanz") per position**: `calculateSplit` applied the bonus only to the person totals, so the position list and the category cards ignored it. The bonus is now applied per position (`RawPosition` base shares, then the shift step): a bonus person takes the percentage on top of their share in every position with at least one other participant, and exactly that amount relieves the other participants of that position by their share. Positions carried by one person alone (100% single payer) stay unchanged. If every participant of a position gives a bonus, all of them share the relief. A fixed bonus is spread over the shiftable positions by share, the relief never exceeds what the relieved persons pay. Person totals are the sum of the positions again, `ExpensePositionShare.voluntaryAdjustment` carries the part that comes from the bonus. Totals stay the same as before, except for positions that not everybody shares (single payer, participant selection): there no bonus is taken on the part nobody can relieve.
@@ -20,6 +20,8 @@ RC build `v2026.10.3-rc2` (Unraid).
 - **Larger end sums** in the detailed split: position total, shares per person, "Fixkosten gesamt", per-person budget values (label above a 1.2 rem value, negative free budget in red), category amounts and the donut centre. Category amounts no longer wrap (`white-space: nowrap`, the title wraps instead).
 - **Contrast**: person colours used as text (`--person-color`) are darkened with `color-mix` in the light theme (e.g. green 2.3:1 -> 6.4:1 on `#f1f5f9`), unchanged in the dark theme.
 - **Unraid template**: `unraid-template.xml` points to the moving tag `:rc`, so Unraid's "Update" always pulls the newest RC.
+- **Version only in the footer**: the version badge is removed from the header (`Header.tsx`), the footer (`Footer.tsx`) is the only place that shows it (tooltip "Version" instead of "Aktuelle Entwicklungsversion", which was wrong for RC and release builds).
+- **Copyright "SushiFlux Develop"**: `branding.ts` builds `copyrightText` from `COMPANY_NAME` and `COPYRIGHT_YEAR` (was the hand-typed "© 2026 SushiFlux", the short name is only meant for game mods); the share text (`ShareExportModal.tsx`) and `start-dev.ps1` use the same name.
 
 #### Tests
 - 108 Vitest tests: the position/total invariants now also run for scenarios with percentage and fixed bonus, plus bonus-specific tests and tests for the tag logic. Against the previous calculation 16 of them fail. No Playwright suite exists yet; the UI was checked with a throw-away browser script. The local Docker build check was skipped (Docker Desktop not running), the CI builds the image.
@@ -59,9 +61,9 @@ RC build `v2026.10.3-rc2` (Unraid).
 
 ## Deutsch
 
-### v2026.10.3 – 2026-10-21 23:45:00
+### v2026.10.3 – 2026-10-21 23:52:00
 
-RC-Build `v2026.10.3-rc2` (Unraid).
+RC-Build `v2026.10.3-rc2` (Unraid), einmal auf einem späteren Commit neu gebaut (Tag verschoben, kein Versionssprung, Commit mit `[no-bump]` markiert).
 
 #### 🔧 Behoben
 - **Freiwillige Kulanz pro Posten**: `calculateSplit` hat die Kulanz nur auf die Personen-Summen angewendet, Posten-Liste und Kategorie-Karten haben sie ignoriert. Die Kulanz wird jetzt pro Posten angewendet (Basisanteile `RawPosition`, danach der Verschiebe-Schritt): Wer Kulanz gibt, trägt in jedem Posten mit mindestens einer weiteren Person den Prozentsatz seines Anteils zusätzlich, und genau dieser Betrag entlastet die anderen Beteiligten des Postens nach ihrem Anteil. Posten, die nur eine Person trägt (100 % Alleinzahler), bleiben unverändert. Geben alle Beteiligten eines Postens Kulanz, teilen sie sich die Entlastung. Ein fester Betrag verteilt sich nach Anteil auf die verschiebbaren Posten, die Entlastung übersteigt nie, was die Entlasteten in dem Posten zahlen. Die Personen-Summen sind wieder die Summe der Posten, `ExpensePositionShare.voluntaryAdjustment` trägt den Anteil aus der Kulanz. Die Summen bleiben wie bisher, außer bei Posten, die nicht alle teilen (Alleinzahler, Teilnehmerauswahl): dort gibt es keine Kulanz auf den Teil, den niemand entlasten kann.
@@ -73,6 +75,8 @@ RC-Build `v2026.10.3-rc2` (Unraid).
 - **Größere Endsummen** in der detaillierten Aufteilung: Posten-Summe, Anteile pro Person, „Fixkosten gesamt", Budget-Werte pro Person (Beschriftung über einem Wert mit 1,2 rem, negatives freies Budget rot), Kategorie-Beträge und Ringmitte. Kategorie-Beträge brechen nicht mehr um (`white-space: nowrap`, stattdessen bricht der Titel um).
 - **Kontrast**: als Text genutzte Personenfarben (`--person-color`) werden im hellen Design mit `color-mix` abgedunkelt (z. B. Grün 2,3:1 -> 6,4:1 auf `#f1f5f9`), im dunklen Design unverändert.
 - **Unraid-Template**: `unraid-template.xml` zeigt auf das bewegliche Tag `:rc`, dadurch holt „Update" in Unraid immer den neuesten RC.
+- **Version nur im Footer**: Das Versions-Badge ist aus dem Header (`Header.tsx`) entfernt, der Footer (`Footer.tsx`) ist die einzige Stelle, die sie zeigt (Tooltip „Version" statt „Aktuelle Entwicklungsversion", das war bei RC- und Release-Builds falsch).
+- **Copyright „SushiFlux Develop"**: `branding.ts` baut `copyrightText` aus `COMPANY_NAME` und `COPYRIGHT_YEAR` (vorher von Hand getipptes „© 2026 SushiFlux", der Kurzname ist nur für Game-Mods vorgesehen); der Teilen-Text (`ShareExportModal.tsx`) und `start-dev.ps1` nutzen denselben Namen.
 
 #### Tests
 - 108 Vitest-Tests: Die Invarianten Posten/Summen laufen jetzt auch für Szenarien mit prozentualer und fester Kulanz, dazu Kulanz-spezifische Tests und Tests für die Tag-Logik. Gegen die vorherige Rechnung scheitern 16 davon. Eine Playwright-Suite gibt es noch nicht; die Oberfläche wurde mit einem Wegwerf-Browserskript geprüft. Der lokale Docker-Build-Check entfiel (Docker Desktop lief nicht), das Image baut die CI.

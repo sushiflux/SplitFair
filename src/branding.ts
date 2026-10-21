@@ -17,14 +17,17 @@ export interface AppBranding {
   supportEmail: string;
 }
 
+const COMPANY_NAME = "SushiFlux Develop";
+const COPYRIGHT_YEAR = 2026;
+
 export const BRANDING: AppBranding = {
   appName: "SplitFair",
   appShortName: "SplitFair",
   appTagline: "Smarter & fairer Fixkosten-Rechner für Paare, WGs & Familien",
-  companyName: "SushiFlux",
-  copyrightYear: 2026,
-  copyrightText: "© 2026 SushiFlux",
+  companyName: COMPANY_NAME,
+  copyrightYear: COPYRIGHT_YEAR,
+  copyrightText: `© ${COPYRIGHT_YEAR} ${COMPANY_NAME}`,
   version: appVersion,
-  author: "SushiFlux Develop",
+  author: COMPANY_NAME,
   supportEmail: "githubsushifluxdevelop@ghostpass.de",
 };

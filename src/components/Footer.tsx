@@ -13,7 +13,7 @@ export const Footer: React.FC = () => {
         </div>
 
         <div className="footer-right">
-          <span className="footer-version badge badge-dev" title="Aktuelle Entwicklungsversion">
+          <span className="footer-version badge badge-dev" title="Version">
             {BRANDING.version}
           </span>
           <span className="footer-separator">•</span>

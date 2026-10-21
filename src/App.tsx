@@ -231,7 +231,7 @@ export const App: React.FC = () => {
         }}
       />
 
-      {/* Footer mit Copyright (c) 2026 SushiFlux & Version */}
+      {/* Footer with the app version and the copyright (the only place showing the version) */}
       <Footer />
     </>
   );

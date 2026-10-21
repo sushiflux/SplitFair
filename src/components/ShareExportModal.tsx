@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import type { CalculationResult, HouseholdScenario } from '../types';
+import { BRANDING } from '../branding';
 import { formatCurrency, formatPercent } from '../utils/calculations';
 import { exportScenariosAsJSON } from '../utils/storage';
 
@@ -42,7 +43,7 @@ export const ShareExportModal: React.FC<ShareExportModalProps> = ({
       (t) => `👉 ${t.fromName} überweist ${formatCurrency(t.amount)} an ${t.toName}`
     ),
     ``,
-    `Erstellt mit SplitFair (c) 2026 SushiFlux`,
+    `Erstellt mit ${BRANDING.appName} ${BRANDING.copyrightText}`,
   ].join('\n');
 
   const handleCopyMessage = () => {

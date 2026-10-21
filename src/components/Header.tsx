@@ -29,7 +29,6 @@ export const Header: React.FC<HeaderProps> = ({
           <img className="brand-logo-small" src={logoUrl} alt="" width="30" height="30" />
           <div className="brand-text-compact">
             <span className="brand-title">{BRANDING.appName}</span>
-            <span className="badge badge-dev">{BRANDING.version}</span>
           </div>
         </div>
 
