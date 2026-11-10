@@ -25,3 +25,6 @@ version.txt
 *.njsproj
 *.sln
 *.sw?
+
+# Private development documents: intern/ is backed up separately and never part of this repository.
+/intern/
