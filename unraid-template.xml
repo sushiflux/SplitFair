@@ -1,19 +1,19 @@
 <?xml version="1.0"?>
 <Container version="2">
   <Name>SplitFair</Name>
-  <Repository>ghcr.io/sushifluxdevelop/splitfair:rc</Repository>
-  <Registry>https://github.com/SushifluxDevelop/SplitFair/pkgs/container/splitfair</Registry>
+  <Repository>ghcr.io/sushiflux/splitfair:rc</Repository>
+  <Registry>https://ghcr.io/sushiflux/splitfair</Registry>
   <Network>bridge</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Support>https://github.com/SushifluxDevelop/SplitFair_Unraid/issues</Support>
-  <Project>https://github.com/SushifluxDevelop/SplitFair_Unraid</Project>
-  <ReadMe>https://github.com/SushifluxDevelop/SplitFair_Unraid#readme</ReadMe>
+  <Support>https://github.com/sushiflux/SplitFair/issues</Support>
+  <Project>https://github.com/sushiflux/SplitFair</Project>
+  <ReadMe>https://github.com/sushiflux/SplitFair#readme</ReadMe>
   <Overview>SplitFair &#x2013; Smarter &amp; fairer Fixkosten-Rechner f&#xFC;r Paare, WGs &amp; Familien. Berechnet die optimale Kostenaufteilung (prozentual nach Nettoeinkommen oder 50:50) mit Visualisierung, KPI-Karten, Multi-Icon-Set Support und Ausgleichszahlung. 100% Client-Side mit lokaler Persistenz (keine Datenbank erforderlich).</Overview>
   <Category>Productivity: Finance: Tools:</Category>
   <WebUI>http://[IP]:[PORT:80]</WebUI>
-  <TemplateURL>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/splitfair.xml</TemplateURL>
-  <Icon>https://raw.githubusercontent.com/SushifluxDevelop/SplitFair_Unraid/main/icon.png</Icon>
+  <TemplateURL>https://raw.githubusercontent.com/sushiflux/unraid-templates/main/templates/splitfair.xml</TemplateURL>
+  <Icon>https://raw.githubusercontent.com/sushiflux/unraid-templates/main/icon.png</Icon>
   <ExtraParams>--restart=unless-stopped</ExtraParams>
   <PostArgs/>
   <CPUset/>

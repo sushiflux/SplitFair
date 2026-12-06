@@ -17,7 +17,7 @@ export interface AppBranding {
   supportEmail: string;
 }
 
-const COMPANY_NAME = "SushiFlux Develop";
+const COMPANY_NAME = "SushiFlux";
 const COPYRIGHT_YEAR = 2026;
 
 export const BRANDING: AppBranding = {
@@ -29,5 +29,5 @@ export const BRANDING: AppBranding = {
   copyrightText: `© ${COPYRIGHT_YEAR} ${COMPANY_NAME}`,
   version: appVersion,
   author: COMPANY_NAME,
-  supportEmail: "githubsushifluxdevelop@ghostpass.de",
+  supportEmail: "",
 };

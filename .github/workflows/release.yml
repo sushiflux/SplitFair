@@ -6,7 +6,7 @@ on:
       - "v*"
 
 env:
-  IMAGE_NAME: ghcr.io/sushifluxdevelop/splitfair
+  IMAGE_NAME: ghcr.io/sushiflux/splitfair
 
 jobs:
   build:

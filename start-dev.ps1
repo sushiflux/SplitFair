@@ -12,7 +12,7 @@ $version = if (Test-Path "version.txt") { (Get-Content "version.txt" -Raw).Trim(
 Write-Host "========================================" -ForegroundColor Cyan
 Write-Host "  SplitFair Dev-Server (Vite)" -ForegroundColor Cyan
 Write-Host "  Version: v$version-dev" -ForegroundColor DarkCyan
-Write-Host "  (c) 2026 SushiFlux Develop" -ForegroundColor DarkGray
+Write-Host "  (c) 2026 SushiFlux" -ForegroundColor DarkGray
 Write-Host "========================================" -ForegroundColor Cyan
 
 if (-not (Test-Path "node_modules")) {
